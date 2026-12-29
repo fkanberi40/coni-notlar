@@ -1,3 +1,4 @@
+import {t} from './locale'
 import {request,online} from './backend'
 import {drafts} from './drafts'
 import type {Session} from './gate'
@@ -54,11 +55,11 @@ export function createBook(session:Session,lock:()=>void,notify:()=>void,conflic
      pending.delete(id)
      if(!last.discard){
       const next=uid()
-      pending.set(next,{...last,id:next,rev:uid(),base:'',title:(last.title||'Başlıksız')+' (kopya)',trash:false})
+      pending.set(next,{...last,id:next,rev:uid(),base:'',title:(last.title||t('Başlıksız'))+t(' (kopya)'),trash:false})
       conflict(id,next)
      }else conflict(id,'')
     }else{
-     if(!r.ok){warning=r.status===413?'Defter boyut sınırına ulaştı':r.status===401?'Oturumunu yenile':'';throw Error()}
+     if(!r.ok){warning=r.status===413?t('Defter boyut sınırına ulaştı'):r.status===401?t('Oturumunu yenile'):'';throw Error()}
      const {modified}=await r.json() as {modified:number}
      const last=pending.get(id)!
      if(change.discard)remote.delete(id)
@@ -112,7 +113,7 @@ export function createBook(session:Session,lock:()=>void,notify:()=>void,conflic
  const quit=(e:BeforeUnloadEvent)=>{if(pending.size){void flush();if(!local){e.preventDefault();e.returnValue=true}}}
  return {queue,list,refresh,flush,
   get ready(){return !!owner},
-  get status(){return warning||(offline?(pending.size?(local?'Cihazda bekliyor':'Kaydedilemedi'):'Kayda erişilemiyor'):pending.size?'Kaydediliyor…':owner?'Kaydedildi':'Yükleniyor…')},
+  get status(){return warning||(offline?(pending.size?(local?t('Cihazda bekliyor'):t('Kaydedilemedi')):t('Kayda erişilemiyor')):pending.size?t('Kaydediliyor…'):owner?t('Kaydedildi'):t('Yükleniyor…'))},
   get failed(){return offline},
   start(){
    stopped=false

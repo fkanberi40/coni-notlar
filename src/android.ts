@@ -1,6 +1,7 @@
+import {t} from './locale'
 declare global {
  interface Window {
-  Coni:{save:(name:string,text:string)=>void,choose:()=>void,reload:()=>void}
+  Coni:{listen:(on:boolean)=>void,save:(name:string,text:string)=>void,choose:()=>void,reload:()=>void}
   coniBack:()=>boolean
   coniSaved:(status:number)=>void
   coniRead:(chunk:string,last:boolean)=>void
@@ -20,7 +21,7 @@ export function chooseDocument():Promise<File|null>{
   window.coniCancel=()=>{parts.length=0;resolve(null)}
   window.coniRead=(chunk,last)=>{
    parts.push(Uint8Array.from(atob(chunk),c=>c.charCodeAt(0)))
-   if(last){resolve(new File(parts,'Seçilen yedek'));parts.length=0}
+   if(last){resolve(new File(parts,t('Seçilen yedek')));parts.length=0}
   }
   window.Coni.choose()
  })
@@ -34,8 +35,8 @@ function click(selector:string){
 window.coniBack=()=>{
  if(click('.backupdialog > .restart')||click('[role=alertdialog] button'))return true
  if(document.querySelector('.menu')){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return true}
- if(click('.mobile .back')||click('.top [aria-label="Notu kapat"]')||click('footer .bin.active'))return true
- const btn=[...document.querySelectorAll<HTMLButtonElement>('.gate .restart')].find(b=>b.textContent!=='PIN’imi unuttum')
+ if(click('.mobile .back')||click('.top .panel:last-child')||click('footer .bin.active'))return true
+ const btn=[...document.querySelectorAll<HTMLButtonElement>('.gate .restart')].find(b=>b.textContent!==t('PIN’imi unuttum'))
  if(btn){btn.click();return true}
  return false
 }

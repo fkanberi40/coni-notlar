@@ -1,3 +1,4 @@
+import {t} from './locale'
 'use client'
 import {useState,useLayoutEffect,useRef,useEffect} from 'react'
 import {Bold,Italic,Underline,Strikethrough,List,ListOrdered,ListChecks,Undo2,Redo2,RemoveFormatting} from 'lucide-react'
@@ -34,9 +35,9 @@ export default function Editor({note,edit,onFocus}:Props){
  const last=useRef<string|undefined>(undefined)
  const [active,setActive]=useState<string[]>([])
  const toolDefs=[
-  ['bold','Kalın',Bold],['italic','İtalik',Italic],['underline','Altı çizili',Underline],['strikeThrough','Üstü çizili',Strikethrough],
-  ['sep','',null],['insertUnorderedList','Madde işaretleri',List],['insertOrderedList','Numaralı liste',ListOrdered],['tasks','Kontrol listesi',ListChecks],
-  ['sep','',null],['removeFormat','Biçimi temizle',RemoveFormatting],['spacer','',null],['undo','Geri al',Undo2],['redo','Yinele',Redo2]
+  ['bold',t('Kalın'),Bold],['italic',t('İtalik'),Italic],['underline',t('Altı çizili'),Underline],['strikeThrough',t('Üstü çizili'),Strikethrough],
+  ['sep','',null],['insertUnorderedList',t('Madde işaretleri'),List],['insertOrderedList',t('Numaralı liste'),ListOrdered],['tasks',t('Kontrol listesi'),ListChecks],
+  ['sep','',null],['removeFormat',t('Biçimi temizle'),RemoveFormatting],['spacer','',null],['undo',t('Geri al'),Undo2],['redo',t('Yinele'),Redo2]
  ] as const
  useLayoutEffect(()=>{
   if(note.body!==last.current){box.current!.innerHTML=safeBody(note.body);last.current=note.body}
@@ -71,8 +72,8 @@ export default function Editor({note,edit,onFocus}:Props){
  }
  function toggle(li:HTMLElement){li.dataset.done=li.dataset.done==='1'?'0':'1';save()}
  return <>
-  {!note.trash&&<div className="toolbar" role="toolbar" aria-label="Yazı biçimi">{toolDefs.map(([key,name,Icon],i)=>Icon?<button type="button" key={key} title={name} aria-label={name} className={active.includes(key)?'active':''} onMouseDown={e=>e.preventDefault()} onClick={()=>format(key)}><Icon/></button>:<span key={i} className={key}/>)}</div>}
-  <div className="writing" data-placeholder="Notunu buraya yaz…" ref={box} role="textbox" aria-multiline="true" aria-label="Not metni" contentEditable={!note.trash} suppressContentEditableWarning spellCheck lang="tr" onFocus={onFocus}
+  {!note.trash&&<div className="toolbar" role="toolbar" aria-label={t('Yazı biçimi')}>{toolDefs.map(([key,name,Icon],i)=>Icon?<button type="button" key={key} title={name} aria-label={name} className={active.includes(key)?'active':''} onMouseDown={e=>e.preventDefault()} onClick={()=>format(key)}><Icon/></button>:<span key={i} className={key}/>)}</div>}
+  <div className="writing" data-placeholder={t('Notunu buraya yaz…')} ref={box} role="textbox" aria-multiline="true" aria-label={t('Not metni')} contentEditable={!note.trash} suppressContentEditableWarning spellCheck lang={t('tr-TR')} onFocus={onFocus}
    onInput={save} onPaste={e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}} onDrop={e=>e.preventDefault()}
    onClick={e=>{const li=(e.target as Element).closest<HTMLElement>('.tasks li');if(!note.trash&&li&&e.clientX<=li.getBoundingClientRect().left+26){e.preventDefault();toggle(li)}}}
    onKeyDown={e=>{if(note.trash)return
