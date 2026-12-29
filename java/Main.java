@@ -67,16 +67,17 @@ public final class Main extends Activity {
                 int n;
                 while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
                 page=out.toString("UTF-8");
-            }catch(IOException e){Toast.makeText(this,"Uygulama dosyası açılamadı.",Toast.LENGTH_LONG).show();return;}
+            }catch(IOException e){Toast.makeText(this,text("Uygulama dosyası açılamadı.","Cannot open application file."),Toast.LENGTH_LONG).show();return;}
         }
         web.loadDataWithBaseURL(HOME,page,"text/html","UTF-8",HOME);
     }
     private void js(String script){
         if(web!=null&&!locked)web.evaluateJavascript(script,null);
     }
+    private String text(String tr,String en){return "en".equals(getSharedPreferences("prefs",0).getString("lang","tr"))?en:tr;}
     private void failOpen(){
         js("window.coniCancel && window.coniCancel()");
-        Toast.makeText(this,"Yedek okunamadı. En fazla 8 MB boyutunda bir dosya seç.",Toast.LENGTH_LONG).show();
+        Toast.makeText(this,text("Yedek okunamadı. En fazla 8 MB boyutunda bir dosya seç.","Cannot read backup. Select a file up to 8 MB."),Toast.LENGTH_LONG).show();
     }
     private void startPicker(Intent intent,int id){
         if(web==null||locked||picker||!HOME.equals(web.getUrl()))return;
@@ -87,7 +88,61 @@ public final class Main extends Activity {
             if(id==PICK)failOpen();else js("window.coniSaved(-1)");
         }
     }
+    private final ExecutorService lan=Executors.newSingleThreadExecutor();
+    private volatile java.net.Socket socket;
+    private void disconnect(){
+        java.net.Socket s=socket;
+        socket=null;
+        if(s!=null)try{s.close();}catch(IOException ignored){}
+    }
+    private void failedSync(){
+        disconnect();
+        runOnUiThread(()->js("window.coniSyncFailed()"));
+    }
+    private static String readAscii(DataInputStream in,int max)throws IOException{
+        int len=in.readInt();
+        if(len<1||len>max)throw new IOException();
+        byte[] b=new byte[len];in.readFully(b);
+        String text=new String(b,StandardCharsets.US_ASCII);
+        if(!text.matches("[A-Za-z0-9+/=.\\-]+"))throw new IOException();
+        return text;
+    }
     public final class Documents {
+        @JavascriptInterface public void language(String code){getSharedPreferences("prefs",0).edit().putString("lang",code).apply();}
+        @JavascriptInterface public void cancelSync(){disconnect();}
+        @JavascriptInterface public void connect(String ip){
+            lan.execute(()->{
+                try{
+                    disconnect();
+                    if(ip==null||!ip.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}"))throw new IOException();
+                    byte[] bytes=new byte[4];int i=0;
+                    for(String part:ip.split("\\.")){
+                        int n=Integer.parseInt(part);if(n>255)throw new IOException();bytes[i++]=(byte)n;
+                    }
+                    java.net.InetAddress a=java.net.InetAddress.getByAddress(bytes);
+                    if(!a.isSiteLocalAddress())throw new IOException();
+                    java.net.Socket s=new java.net.Socket();socket=s;
+                    s.connect(new java.net.InetSocketAddress(a,41387),4000);
+                    s.setSoTimeout(10000);
+                    String challenge=readAscii(new DataInputStream(s.getInputStream()),64);
+                    runOnUiThread(()->js("window.coniChallenge('"+challenge+"')"));
+                }catch(Exception e){failedSync();}
+            });
+        }
+        @JavascriptInterface public void sendSync(String id,String packet){
+            lan.execute(()->{
+                try{
+                    java.net.Socket s=socket;
+                    if(s==null||packet.length()>7000000||!id.matches("[a-f0-9-]{36}"))throw new IOException();
+                    DataOutputStream out=new DataOutputStream(s.getOutputStream());
+                    out.writeInt(packet.length());out.write(packet.getBytes(StandardCharsets.US_ASCII));out.flush();
+                    String response=readAscii(new DataInputStream(s.getInputStream()),7000000);
+                    disconnect();
+                    runOnUiThread(()->js("window.coniReply('"+id+"','"+response+"')"));
+                }catch(Exception e){failedSync();}
+            });
+        }
+
         @JavascriptInterface public void reload(){
             runOnUiThread(()->{if(web!=null&&!locked&&!picker)loadNotebook();});
         }
@@ -158,6 +213,7 @@ public final class Main extends Activity {
     }
     @Override protected void onStop(){
         if(!picker&&web!=null){
+            disconnect();
             js("window.dispatchEvent(new Event('pagehide'))");
             locked=true;ready=false;web.setVisibility(View.INVISIBLE);
         }
@@ -171,7 +227,7 @@ public final class Main extends Activity {
         }
     }
     @Override protected void onDestroy(){
-        io.shutdown();
+        disconnect();lan.shutdownNow();io.shutdown();
         if(web!=null){
             web.removeJavascriptInterface("Coni");
             ((android.view.ViewGroup)web.getParent()).removeView(web);
