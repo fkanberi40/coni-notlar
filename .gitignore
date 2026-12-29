@@ -11,3 +11,6 @@ assets/index.html
 local.properties
 .idea/
 .DS_Store
+
+windows/bin/
+windows/obj/

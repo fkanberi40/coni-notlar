@@ -1,54 +1,45 @@
 # Coni Notlar
 
-[ Türkçe kullanım ve kurulum ](README.tr.md)
+[ Türkçe rehber ](README.tr.md) · [ Android 1.0 ](https://github.com/fkanberi40/coni-notlar/releases/tag/v1.0.0) · [ 1.1 beta ](https://github.com/fkanberi40/coni-notlar/releases/tag/v1.1.0-beta.1)
 
-Coni Notlar is a Turkish-language, offline notebook for Android 8.0 and later.
-Write and search notes, pin important entries, and move a notebook between
-devices using a file. There is no account, server or automatic sync.
+A local notebook for Android and Windows. Write formatted notes, pin favorites, search titles and export encrypted backups. No service account needed. Switch between Turkish and English on the PIN screen.
 
-## First use
+<img src="screenshots/en-setup.png" width="30%" alt="PIN setup"> <img src="screenshots/en-notes.png" width="30%" alt="Note list"> <img src="screenshots/en-editor.png" width="30%" alt="Editor">
 
-1. Choose a six-digit PIN. Keep the recovery code somewhere separate from your phone.
-2. Create a note and return to the list. Only the title appears in the list.
-3. Open **Cihazdaki notlar ve yedekler** to export a .coni backup.
-   To restore it on a new installation, choose **Mevcut defteri aç** and enter
-   the PIN that was in use when the backup was made.
+*Chromium previews of the bundled interface with sample notes.*
 
-## Storage and limitations
+## Which version?
 
-The Android shell loads a bundled React interface in WebView. The manifest
-requests no internet permission. The notebook is stored locally using Web Crypto
-(AES-GCM and PBKDF2). A six-digit PIN offers limited protection if someone
-obtains the file. Keep backups private. Individual text exports are unencrypted.
+- **1.0** is the original Turkish, offline Android app with no internet permission.
+- **1.1 beta** adds English, a Windows desktop app and optional two-way LAN sync. The new Android package installs separately. Keep the original installed until you have verified your backup. The Windows app is unsigned. Both native apps require testing on physical devices.
 
-Clearing app data or uninstalling can erase your only copy. Verify a backup
-before switching installations. Each fresh build directory generates a new
-signing key, so a local build may be unable to update a previously installed APK.
+## Try sync with sample notes
 
-## Build from source
+1. Use Android 8+ with current Android System WebView and Windows 10/11 x64 with .NET Framework 4.8 and Edge WebView2 Runtime. Extract the entire Windows ZIP and run ConiNotlar.exe.
+2. On one device create a notebook, save the recovery code separately and add a sample note. Select **Backups and sync → Save encrypted backup**. Transfer that .coni file privately to the other device. On its first screen select **Open existing notebook** and enter the backup PIN. Two independent notebooks with the same PIN do not share a key.
+3. On a trusted private network open **Backups and sync → Enable sync** on Windows. Allow access only on private networks if prompted. Enter the PC's displayed private IPv4 address in the Android backup panel and enable sync. Do not forward ports.
+4. Keep both notebooks unlocked and visible. The phone checks every 15 seconds. Verify that a sample note from each side arrives on the other. Use **Disable sync** on both devices to stop.
 
-Use Linux with Node.js 22, npm, JDK 21, Android SDK Platform 35, Build Tools
-35.0.0, OpenSSL and zip. Set ANDROID_HOME to your SDK directory.
+The Windows listener uses TCP 41387. The Android INTERNET permission enables local TCP connections. The clients exchange encrypted snapshots using Web Crypto, a separate HKDF-derived key and per-transfer challenges. A holder of the same unlocked backup can sync when the listener is enabled. Use only trusted devices. A six-digit PIN offers limited protection for stolen backups. Text exports are unencrypted.
+
+Simultaneous edits preserve a second version. Move unwanted notes to trash on both devices before purging. A permanent deletion on just one device can be restored from the other. PIN changes and recovery code renewal rotate keys. Back up both sides before re-pairing with a fresh shared backup. Merging into an existing notebook does not change its key.
+
+## Build and test
+
+Use Node.js 22, npm, JDK 21, Android Platform 35, Build Tools 35.0.0, OpenSSL, zip and the .NET 8 SDK. Set ANDROID_HOME. From the repository root:
 
 ```sh
 npm ci
 npm test
 npm run build
 bash build.sh
+dotnet build windows/Coni.csproj -c Release
 ```
 
-The web build produces `assets/index.html`. The Android build regenerates
-that file and signs and verifies `build/Coni-Notlar-1.0.apk`.
-Use an up-to-date Android System WebView. File import and export require
-the Android bridge in `java/Main.java`.
+The Android script creates a local signing key in build/keys. Never commit it. Windows reads the HTML embedded at build time. Distribute the entire win-x64 output with the WebView2 SDK license and notices. Automated tests cover the vault, merge behavior and message validation. Native networking is still experimental.
 
-## Contributing
+## Help test
 
-Run the tests and build before opening a pull request. For Android changes,
-check create, lock, reopen and backup/restore on a test notebook. Include
-Android and WebView versions in bug reports. Never attach personal notebooks,
-PINs, recovery codes or signing files.
-
-## License
+[Report a result or suggest an improvement](https://github.com/fkanberi40/coni-notlar/issues/new?template=feedback.md). Use fictional notes. Do not post private files, network addresses, PINs or recovery codes.
 
 [MIT](LICENSE). Dependencies retain their own licenses.

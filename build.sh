@@ -8,6 +8,7 @@ if test -d "$SDK/android-15"; then BT="$SDK/android-15"; JAR="$SDK/android-35/an
 export PATH="$BT:$PATH"
 umask 077
 mkdir -p build/{classes,dex,keys}
+find build/classes -type f -name "*.class" -delete
 node build.mjs
 aapt2 compile --dir res -o build/res.zip
 aapt2 link --manifest AndroidManifest.xml -I "$JAR" -A assets -o build/base.apk build/res.zip
@@ -19,6 +20,6 @@ if [ ! -f build/keys/release.p12 ]; then
  openssl rand -hex 32 > build/keys/pass
  keytool -genkeypair -storetype PKCS12 -keystore build/keys/release.p12 -storepass:file build/keys/pass -alias coni -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Coni Notlar'
 fi
-apksigner sign --ks build/keys/release.p12 --ks-pass file:build/keys/pass --out build/Coni-Notlar-1.0.apk build/aligned.apk
-apksigner verify --verbose build/Coni-Notlar-1.0.apk
-aapt dump badging build/Coni-Notlar-1.0.apk | sed -n "1,18p"
+apksigner sign --ks build/keys/release.p12 --ks-pass file:build/keys/pass --out build/Coni-Notlar-1.1-beta.apk build/aligned.apk
+apksigner verify --verbose build/Coni-Notlar-1.1-beta.apk
+aapt dump badging build/Coni-Notlar-1.1-beta.apk | sed -n "1,18p"

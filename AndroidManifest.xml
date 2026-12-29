@@ -1,7 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.coni.notlar" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tr.coni.notlar.sync" android:versionCode="11" android:versionName="1.1-beta">
+ <uses-permission android:name="android.permission.INTERNET"/>
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
- <application android:label="Coni Notlar" android:icon="@drawable/notebook" android:theme="@style/AppTheme" android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
-  <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
+ <application android:label="Coni Notlar 1.1" android:icon="@drawable/notebook" android:theme="@style/AppTheme" android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
+  <activity android:name="tr.coni.notlar.Main" android:exported="true" android:launchMode="singleTask" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">
    <intent-filter>
     <action android:name="android.intent.action.MAIN"/>
     <category android:name="android.intent.category.LAUNCHER"/>
