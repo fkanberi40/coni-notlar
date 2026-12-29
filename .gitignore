@@ -1,0 +1,13 @@
+node_modules/
+build/
+assets/index.html
+.env*
+*.p12
+*.pem
+*.jks
+*.keystore
+*.apk
+*.coni
+local.properties
+.idea/
+.DS_Store
